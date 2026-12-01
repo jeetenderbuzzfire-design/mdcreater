@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web2MD — Website to Markdown (.md) Generator</title>
+  <meta name="description" content="Generate clean, LLM-ready .md files from any website link using the structured Summary, Content, and Canonical URL format." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <path d="M8 13h2l1.5 2 1.5-2h2"></path>
+              <path d="M8 17h8"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>Web2MD</h1>
+            <p class="brand-subtitle">Website Link to Structured <code>.md</code> File Generator</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="formatGuideBtn" class="btn btn-ghost btn-sm" title="View target .md format">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 16v-4"></path>
+              <path d="M12 8h.01"></path>
+            </svg>
+            <span>Format Spec</span>
+          </button>
+
+          <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-sm" aria-label="Toggle dark mode" title="Toggle Light / Dark theme">
+            <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm hidden">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path><path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path><path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <span id="themeLabel">Dark</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Input Control Panel -->
+      <section class="card input-card" aria-label="Source Input">
+        <div class="input-tabs" role="tablist" aria-label="Input mode">
+          <button type="button" role="tab" aria-selected="true" class="tab-btn active" data-input-tab="url">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-sm">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span>Website Link (URL)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-input-tab="html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-sm">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+            <span>Paste HTML / Upload</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-input-tab="batch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-sm">
+              <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+              <rect x="3" y="10" width="18" height="4" rx="1"></rect>
+              <rect x="3" y="16" width="18" height="4" rx="1"></rect>
+            </svg>
+            <span>Batch URLs</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Website URL -->
+        <div class="tab-panel active" id="panel-url">
+          <form id="urlForm" class="url-form" novalidate>
+            <div class="url-input-wrap">
+              <input
+                type="url"
+                id="websiteUrlInput"
+                class="text-input url-input"
+                placeholder="https://www.buzzspiremedia.com/about"
+                autocomplete="url"
+                spellcheck="false"
+                required
+              />
+              <button type="button" id="clearUrlBtn" class="clear-input-btn hidden" aria-label="Clear URL" title="Clear">
+                &times;
+              </button>
+            </div>
+            <button type="submit" id="generateBtn" class="btn btn-primary">
+              <span class="btn-spinner hidden" id="generateSpinner" aria-hidden="true"></span>
+              <span id="generateBtnText">Generate .md</span>
+            </button>
+          </form>
+
+          <div class="quick-examples">
+            <span class="quick-label">Try example:</span>
+            <button type="button" class="chip-btn" data-url="https://www.buzzspiremedia.com/about">buzzspiremedia.com/about</button>
+            <button type="button" class="chip-btn" data-url="https://www.buzzspiremedia.com/contact">buzzspiremedia.com/contact</button>
+            <button type="button" class="chip-btn" data-url="https://www.buzzspiremedia.com/seo-services-in-delhi">buzzspiremedia.com/seo-services</button>
+            <button type="button" class="chip-btn" data-url="https://example.com">example.com</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Paste HTML Source -->
+        <div class="tab-panel" id="panel-html">
+          <div class="paste-html-grid">
+            <div class="field-row">
+              <div class="field-group flex-1">
+                <label for="pasteSourceUrl">Original / Base Page URL <span class="muted">(optional, resolves relative links &amp; canonical)</span></label>
+                <input
+                  type="url"
+                  id="pasteSourceUrl"
+                  class="text-input"
+                  placeholder="https://www.buzzspiremedia.com/about"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="field-group upload-group">
+                <label for="htmlFileInput">Or Load Local File</label>
+                <label class="btn btn-secondary file-label" for="htmlFileInput">
+                  Choose .html File
+                </label>
+                <input type="file" id="htmlFileInput" accept=".html,.htm,text/html" class="sr-only" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="rawHtmlInput">Page HTML Source</label>
+              <textarea
+                id="rawHtmlInput"
+                class="textarea-input code-font"
+                rows="7"
+                placeholder="Paste full HTML source (e.g. from View Page Source: Ctrl+U)..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+
+            <div class="paste-actions">
+              <button type="button" id="generateFromHtmlBtn" class="btn btn-primary">
+                Generate .md from HTML
+              </button>
+              <button type="button" id="loadSampleHtmlBtn" class="btn btn-ghost btn-sm">
+                Load Sample HTML
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Batch URLs -->
+        <div class="tab-panel" id="panel-batch">
+          <div class="field-group">
+            <label for="batchUrlsInput">Website Links <span class="muted">(one URL per line, up to 15 pages)</span></label>
+            <textarea
+              id="batchUrlsInput"
+              class="textarea-input code-font"
+              rows="5"
+              placeholder="https://www.buzzspiremedia.com/about&#10;https://www.buzzspiremedia.com/contact&#10;https://www.buzzspiremedia.com/our-plans"
+              spellcheck="false"
+            ></textarea>
+          </div>
+          <div class="batch-controls">
+            <button type="button" id="runBatchBtn" class="btn btn-primary">
+              <span class="btn-spinner hidden" id="batchSpinner" aria-hidden="true"></span>
+              <span id="runBatchBtnText">Generate All .md Files</span>
+            </button>
+            <button type="button" id="downloadBatchCombinedBtn" class="btn btn-secondary hidden">
+              Download Combined .md
+            </button>
+            <span id="batchProgressText" class="muted"></span>
+          </div>
+          <div id="batchResultsList" class="batch-results hidden"></div>
+        </div>
+
+        <!-- Collapsible Options Bar -->
+        <details class="options-accordion" id="optionsAccordion">
+          <summary class="options-summary">
+            <span>Conversion &amp; Fetch Options</span>
+            <span class="options-hint" id="optionsHintText">Auto Fetch &middot; Strict Template &middot; Clean Layout</span>
+          </summary>
+          <div class="options-grid">
+            <div class="field-group">
+              <label for="fetchModeSelect">Fetch Method</label>
+              <select id="fetchModeSelect" class="select-input">
+                <option value="auto" selected>Auto Cascade (Direct &rarr; AllOrigins &rarr; Jina)</option>
+                <option value="allorigins">AllOrigins HTML Proxy</option>
+                <option value="jina-html">Jina HTML (Best for React/SPA sites)</option>
+                <option value="jina-reader">Jina Reader Text Fallback</option>
+                <option value="direct">Direct Browser Fetch (CORS sites only)</option>
+                <option value="custom">Custom CORS Proxy URL</option>
+              </select>
+            </div>
+
+            <div class="field-group hidden" id="customProxyGroup">
+              <label for="customProxyInput">Custom Proxy URL Template</label>
+              <input
+                type="url"
+                id="customProxyInput"
+                class="text-input"
+                placeholder="https://my-proxy.example.com/?url={url}"
+                spellcheck="false"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="metaModeSelect">Metadata Style</label>
+              <select id="metaModeSelect" class="select-input">
+                <option value="strict" selected>Strict about.md (Original page + Page type)</option>
+                <option value="auto">Auto (Adds Author/Date on Blog posts)</option>
+                <option value="rich">Always Rich Metadata</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="headingShiftSelect">Content Headings</label>
+              <select id="headingShiftSelect" class="select-input">
+                <option value="preserve" selected>Keep HTML heading levels (H1&ndash;H6)</option>
+                <option value="demote">Shift H1/H2 under ## Content (H3+)</option>
+              </select>
+            </div>
+
+            <div class="checkbox-cluster">
+              <label class="check-item">
+                <input type="checkbox" id="optCleanLayout" checked />
+                <span>Strip Nav, Header &amp; Footer</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optIncludeLinks" checked />
+                <span>Include Links <code>[text](url)</code></span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optIncludeTables" checked />
+                <span>Convert Tables</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optIncludeImages" />
+                <span>Include Images <code>![alt](url)</code></span>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Status Alert -->
+        <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- Editable Metadata Bar -->
+      <section class="card meta-card hidden" id="metaCard" aria-label="Document Metadata">
+        <div class="meta-header">
+          <div>
+            <h2>Document Metadata</h2>
+            <p class="muted">Edit any field below to update the generated <code>.md</code> file instantly.</p>
+          </div>
+          <button type="button" id="toggleMetaBodyBtn" class="btn btn-ghost btn-sm" aria-expanded="true">
+            Hide Fields
+          </button>
+        </div>
+
+        <div class="meta-grid" id="metaGrid">
+          <div class="field-group">
+            <label for="metaTitle">Page Title (<code># H1</code>)</label>
+            <input type="text" id="metaTitle" class="text-input" />
+          </div>
+
+          <div class="field-group">
+            <label for="metaPageType">Page Type</label>
+            <input type="text" id="metaPageType" class="text-input" list="pageTypeSuggestions" />
+            <datalist id="pageTypeSuggestions">
+              <option value="Company information"></option>
+              <option value="Contact and business enquiries"></option>
+              <option value="Service information"></option>
+              <option value="Landing page"></option>
+              <option value="Blog"></option>
+              <option value="Case study"></option>
+              <option value="Product information"></option>
+              <option value="Pricing &amp; plans"></option>
+              <option value="Documentation"></option>
+              <option value="Frequently asked questions"></option>
+              <option value="Homepage / Website overview"></option>
+              <option value="Legal &amp; policy"></option>
+            </datalist>
+          </div>
+
+          <div class="field-group">
+            <label for="metaOriginalUrl">Original Page URL</label>
+            <input type="url" id="metaOriginalUrl" class="text-input" spellcheck="false" />
+          </div>
+
+          <div class="field-group">
+            <label for="metaCanonicalUrl">Canonical URL</label>
+            <input type="url" id="metaCanonicalUrl" class="text-input" spellcheck="false" />
+          </div>
+
+          <div class="field-group meta-span-2">
+            <label for="metaSummary">Summary (<code>## Summary</code>)</label>
+            <textarea id="metaSummary" class="textarea-input" rows="2"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="metaFilename">Download Filename</label>
+            <input type="text" id="metaFilename" class="text-input code-font" value="page.md" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Output Editor & Live Preview -->
+      <section class="card output-card" aria-label="Generated Markdown Output">
+        <div class="output-toolbar">
+          <div class="output-left-tools">
+            <span class="file-pill" id="outputFilenameBadge">about.md</span>
+            <span class="stat-pill" id="fetchSourceBadge">Ready</span>
+            <div class="stats-group" id="statsGroup">
+              <span class="stat-item" id="statWords">0 words</span>
+              <span class="stat-item" id="statLines">0 lines</span>
+              <span class="stat-item" id="statChars">0 chars</span>
+            </div>
+          </div>
+
+          <div class="output-right-tools">
+            <div class="view-switcher" role="group" aria-label="View mode">
+              <button type="button" class="view-btn active" data-view="split">Split</button>
+              <button type="button" class="view-btn" data-view="raw">Markdown</button>
+              <button type="button" class="view-btn" data-view="preview">Preview</button>
+            </div>
+
+            <button type="button" id="copyMdBtn" class="btn btn-secondary btn-sm" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-sm">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copyMdBtnText">Copy .md</span>
+            </button>
+
+            <button type="button" id="downloadMdBtn" class="btn btn-primary btn-sm" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-sm">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download .md</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="workspace view-split" id="outputWorkspace">
+          <!-- Raw Markdown Pane -->
+          <div class="pane pane-raw">
+            <div class="pane-header">
+              <span>RAW MARKDOWN (EDITABLE)</span>
+              <span class="pane-hint">UTF-8 &middot; CommonMark / GFM</span>
+            </div>
+            <textarea
+              id="markdownOutput"
+              class="markdown-editor code-font"
+              placeholder="# Page Title&#10;&#10;* Original page: https://example.com&#10;* Page type: Company information&#10;&#10;## Summary&#10;&#10;Enter a website link above and click &quot;Generate .md&quot; to build the Markdown file..."
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <!-- Formatted Preview Pane -->
+          <div class="pane pane-preview">
+            <div class="pane-header">
+              <span>FORMATTED PREVIEW</span>
+              <span class="pane-hint">Live Render</span>
+            </div>
+            <article id="markdownPreview" class="markdown-preview">
+              <div class="empty-state">
+                <p>Enter any website URL above and click <strong>Generate .md</strong>.</p>
+                <p class="muted">The tool fetches the webpage, extracts title, summary, clean content, and canonical URL, and formats it into an immediately downloadable <code>.md</code> file.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent History -->
+      <section class="card history-card hidden" id="historyCard" aria-label="Recent Generations">
+        <div class="history-header">
+          <h2>Recent Generated Files</h2>
+          <button type="button" id="clearHistoryBtn" class="btn btn-ghost btn-sm">Clear History</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Format Spec Modal -->
+  <div class="modal-backdrop hidden" id="formatModal" role="dialog" aria-modal="true" aria-labelledby="formatModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="formatModalTitle">Target <code>.md</code> Template Format</h2>
+        <button type="button" id="closeFormatModalBtn" class="btn btn-ghost btn-sm" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Every generated file follows the structured AI/LLM-ready Markdown format modeled after <code>buzzspiremedia.com/about.md</code>:</p>
+        <pre class="spec-code"><code># &lt;Page Title&gt;
+
+* Original page: &lt;Original URL&gt;
+* Page type: &lt;Detected Page Type&gt;
+
+## Summary
+
+&lt;Page meta description or concise overview&gt;
+
+## Content
+
+&lt;Clean main page content converted to headings, paragraphs, lists, tables, and links&gt;
+
+## Canonical URL
+
+&lt;Canonical URL from page metadata&gt;</code></pre>
+        <p class="muted">
+          <strong>Tip for protected or local sites:</strong> Public websites work directly via the URL bar. If a site blocks automated proxies (e.g. login-gated, localhost, or strict Cloudflare sites), press <kbd>Ctrl</kbd>+<kbd>U</kbd> in your browser to copy its HTML and switch to the <strong>Paste HTML / Upload</strong> tab.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="converter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
